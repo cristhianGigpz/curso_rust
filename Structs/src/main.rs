@@ -44,6 +44,72 @@ impl Contador {
     }
 }
 
+struct Persona {
+    nombre: String,
+    edad: u8,
+}
+
+impl Persona {
+    fn new(nombre: String, edad: u8) -> Self {
+        Self {
+            nombre,
+            edad,
+        }
+    }
+
+    fn saludar(&self) {
+        println!("Hola, soy {}", self.nombre);
+    }
+}
+
+#[derive(Debug)]
+struct Producto2 {
+    nombre: String,
+    precio: f64,
+}
+
+struct CuentaBancaria {
+    titular: String,
+    saldo: i64,
+}
+
+impl CuentaBancaria {
+    fn new(titular: String) -> Self {
+        Self {
+            titular,
+            saldo: 0,
+        }
+    }
+
+    fn depositar(&mut self, monto: i64) {
+        if monto > 0 {
+            self.saldo += monto;
+        }
+    }
+
+    fn retirar(&mut self, monto: i64) {
+        if monto > 0 && monto <= self.saldo {
+            self.saldo -= monto;
+        } else {
+            println!("Monto inválido o saldo insuficiente");
+        }
+    }
+
+    fn transferir(&mut self, monto: i64, cuenta_destino: &mut CuentaBancaria) {
+        if monto > 0 && monto <= self.saldo {
+            self.saldo -= monto;
+            cuenta_destino.saldo += monto;
+        } else {
+            println!("Monto inválido o saldo insuficiente");
+        }
+    }
+
+    fn consultar(&self) {
+        println!("Titular: {}", self.titular);
+        println!("Saldo: S/ {:.2}", self.saldo as f64);
+    }
+}
+
 fn main() {
     let usuario = Usuario {
         nombre: String::from("Carlos"),
@@ -119,6 +185,35 @@ fn main() {
     contador.incrementar();
     contador.mostrar();
 
+    /////////////////////////////////////////////////////////
+    println!("--------------------------------------------");
+    let persona = Persona::new(String::from("Carlos"), 25);
+
+    persona.saludar();
+    println!("Edad: {}", persona.edad);
+
+    /////////////////////////////////////////////////////////
+    println!("--------------------------------------------");
+    let producto = Producto2 {
+        nombre: String::from("Laptop"),
+        precio: 2500.0,
+    };
+
+    println!("{:?}", producto);
+    println!("{:#?}", producto);
+
+    /////////////////////////////////////////////////////////
+    println!("--------------------------------------------");
+    let mut cuenta = CuentaBancaria::new(
+        String::from("Carlos")
+    );
+
+    cuenta.depositar(10000);
+    cuenta.retirar(2500);
+    cuenta.consultar();
+
+    cuenta.transferir(3000, &mut CuentaBancaria::new(String::from("Ana")));
+    cuenta.consultar();
 }
 
 fn crear_usuario(nombre: String, edad: u8) -> Usuario {
