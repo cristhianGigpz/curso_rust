@@ -24,6 +24,73 @@ enum Pago {
 //     Some(T),
 //     None,
 // }
+enum Figura {
+    Circulo(f64),
+    Rectangulo(f64, f64),
+    Cuadrado(f64),
+}
+
+impl Figura {
+    fn area(&self) -> f64 {
+        match self {
+            Figura::Circulo(radio) => {
+                std::f64::consts::PI * radio * radio
+            }
+            Figura::Rectangulo(ancho, alto) => ancho * alto,
+            Figura::Cuadrado(lado) => lado * lado,
+        }
+    }
+}
+
+#[derive(PartialEq)]
+enum EstadoPedido {
+    Pendiente,
+    Enviado(String),
+    Entregado,
+    Cancelado(String),
+}
+
+struct Pedido {
+    id: u32,
+    estado: EstadoPedido,
+}
+
+impl Pedido {
+    fn new(id: u32) -> Self {
+        Self {
+            id,
+            estado: EstadoPedido::Pendiente,
+        }
+    }
+
+    fn actualizar_estado(&mut self, estado: EstadoPedido) {
+        if estado == EstadoPedido::Cancelado(String::from("Cancelado")) {
+            println!("No se puede actualizar el estado de un pedido cancelado.");
+            return;
+        }else{
+            self.estado = estado;
+        }
+    }
+
+    fn mostrar_estado(&self) {
+        println!("Pedido #{}", self.id);
+
+        match &self.estado {
+            EstadoPedido::Pendiente => {
+                println!("Estado: Pendiente");
+            }
+            EstadoPedido::Enviado(codigo) => {
+                println!("Enviado. Seguimiento: {}", codigo);
+            }
+            EstadoPedido::Entregado => {
+                println!("Estado: Entregado");
+            }
+            EstadoPedido::Cancelado(motivo) => {
+                println!("Cancelado: {}", motivo);
+            }
+        }
+    }
+}
 
 fn main() {
     let pedido = Estado::Pendiente;
@@ -111,6 +178,56 @@ fn main() {
         Some(nombre) => println!("Usuario: {}", nombre),
         None => println!("Usuario no encontrado"),
     }
+
+    ////////////////////Pattern Matching con if let/////////////////////
+    let numero = Some(25);
+
+    if let Some(valor) = numero {
+        println!("Valor encontrado: {}", valor);
+    } else {
+        println!("No existe un valor");
+    }
+
+    match numero {
+        Some(valor) => println!("Valor encontrado: {}", valor),
+        None => println!("No existe un valor"),
+    }
+    ////////////////////Pattern Matching con let else/////////////////////
+
+    mostrar_usuario(Some(String::from("Ana")));
+    mostrar_usuario(None);
+
+    ////////////Enum Implementation/////////////////////
+    let circulo = Figura::Circulo(5.0);
+    let rectangulo = Figura::Rectangulo(10.0, 5.0);
+    let cuadrado = Figura::Cuadrado(4.0);
+
+    println!("Círculo: {:.2}", circulo.area());
+    println!("Rectángulo: {}", rectangulo.area());
+    println!("Cuadrado: {}", cuadrado.area());
+
+    ///////////////////EJERCICIO PRACTICO/////////////////////////
+    let mut pedido = Pedido::new(1001);
+
+    pedido.mostrar_estado();
+
+    pedido.actualizar_estado(
+        EstadoPedido::Enviado(String::from("PE12345"))
+    );
+
+    pedido.mostrar_estado();
+
+    pedido.actualizar_estado(EstadoPedido::Entregado);
+
+    pedido.mostrar_estado();
+
+    pedido.actualizar_estado(
+        EstadoPedido::Cancelado(String::from("Cancelado"))
+    );
+
+    pedido.mostrar_estado();
+    
+
 }
 
 fn buscar_usuario(id: u32) -> Option<String> {
@@ -119,4 +236,13 @@ fn buscar_usuario(id: u32) -> Option<String> {
     } else {
         None
     }
+}
+
+fn mostrar_usuario(usuario: Option<String>) {
+    let Some(nombre) = usuario else {
+        println!("Usuario no encontrado");
+        return;
+    };
+
+    println!("Bienvenido, {}", nombre);
 }
