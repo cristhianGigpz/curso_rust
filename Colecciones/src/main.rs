@@ -1,8 +1,64 @@
 use std::collections::HashMap;
+use std::collections::HashSet;
 
 struct Producto {
     nombre: String,
     precio: f64,
+}
+
+struct Inventario {
+    productos: HashMap<String, u32>,
+}
+
+impl Inventario {
+    fn new() -> Self {
+        Self {
+            productos: HashMap::new(),
+        }
+    }
+
+    fn agregar(&mut self, nombre: &str, cantidad: u32) {
+        let stock = self.productos
+            .entry(nombre.to_string())
+            .or_insert(0);
+
+        *stock += cantidad;
+    }
+
+    fn eliminar_producto(&mut self, nombre: &str) {
+        if self.productos.remove(nombre).is_some() {
+            println!("Producto eliminado: {}", nombre);
+        } else {
+            println!("Producto no encontrado: {}", nombre);
+        }
+    }
+
+    fn vender(&mut self, nombre: &str, cantidad: u32) {
+        match self.productos.get_mut(nombre) {
+            Some(stock) if cantidad > 0 && *stock >= cantidad => {
+                *stock -= cantidad;
+                println!("Venta realizada: {}", nombre);
+            }
+            Some(_) => {
+                println!("Cantidad inválida o stock insuficiente");
+            }
+            None => {
+                println!("Producto no encontrado");
+            }
+        }
+    }
+
+    fn mostrar(&self) {
+        println!("=== Inventario ===");
+
+        for (nombre, stock) in &self.productos {
+            println!("{}: {} unidades", nombre, stock);
+        }
+    }
+    
+    fn total_unidades(&self) -> u32 {
+        self.productos.values().sum()
+    }
 }
 
 fn main() {
@@ -152,4 +208,39 @@ fn main() {
     }
 
     println!("{:?}", contador);
+
+    ///////////////////////////////////////////
+    println!("----------------------------");
+    let mut lenguajes = HashSet::new();
+
+    lenguajes.insert("Rust");
+    lenguajes.insert("Python");
+    lenguajes.insert("Go");
+    lenguajes.insert("Rust");
+
+    println!("{:?}", lenguajes);
+    println!("Cantidad: {}", lenguajes.len());
+    println!("Contiene Rust: {}", lenguajes.contains("Rust"));
+
+    //////////////////////////////////////////
+    println!("----------------------------");
+    // struct Inventario {
+    //     productos: HashMap<String, u32>,
+           //{
+                //Laptop: 10, 
+                // Teclado: 25, 
+                // Mouse: 40 
+            //}
+    // }
+    let mut inventario = Inventario::new();
+
+    inventario.agregar("Laptop", 10);
+    inventario.agregar("Mouse", 20);
+    inventario.agregar("Laptop", 5);
+
+    inventario.vender("Laptop", 3);
+
+    inventario.mostrar();
+    //inventario.eliminar_producto("Mouse");
+    println!("Total de unidades: {}", inventario.total_unidades());
 }
