@@ -1,4 +1,52 @@
 use std::num::ParseIntError;
+use std::fs;
+use std::io::ErrorKind;
+
+#[derive(Debug)]
+enum ErrorRegistro {
+    NombreVacio,
+    EdadInvalida,
+}
+
+#[derive(Debug)]
+enum ErrorBancario {
+    MontoInvalido,
+    SaldoInsuficiente,
+}
+
+struct Cuenta {
+    saldo: i64,
+}
+
+impl Cuenta {
+    fn new(saldo: i64) -> Self {
+        Self { saldo }
+    }
+
+    fn retirar(&mut self, monto: i64) -> Result<i64, ErrorBancario> {
+        if monto <= 0 {
+            return Err(ErrorBancario::MontoInvalido);
+        }
+
+        if monto > self.saldo {
+            return Err(ErrorBancario::SaldoInsuficiente);
+        }
+
+        self.saldo -= monto;
+
+        Ok(self.saldo)
+    }
+
+    fn depositar(&mut self, monto: i64) -> Result<i64, ErrorBancario> {
+        if monto <= 0 {
+            return Err(ErrorBancario::MontoInvalido);
+        }
+
+        self.saldo += monto;
+
+        Ok(self.saldo)
+    }
+}
 
 fn main() {
     // let edad = -5;
@@ -77,7 +125,99 @@ fn main() {
     println!("{:?}", convertir2("10"));
     println!("{:?}", convertir2("abc"));
 
+    ////////////////////////////////////////////////////////
+    println!("--------------------------------------");
+    // match fs::read_to_string("datos.txt") {
+    //     Ok(contenido) => {
+    //         println!("Contenido: {}", contenido);
+    //     }
+    //     Err(error) => {
+    //         println!("Error al leer el archivo: {}", error);
+    //     }
+    // }
+    ///////////////////////////////////////////////
+    match fs::read_to_string("datos.txt") {
+        Ok(contenido) => println!("{}", contenido),
+
+        Err(error) => match error.kind() {
+            ErrorKind::NotFound => {
+                println!("El archivo no existe");
+            }
+            ErrorKind::PermissionDenied => {
+                println!("Permiso denegado");
+            }
+            _ => {
+                println!("Error inesperado: {}", error);
+            }
+        },
+    }
+    ///////////////////////////////////////////
+    println!("--------------------------------------");
+    match registrar("Carlos", 18) {
+        Ok(()) => println!("Registro exitoso"),
+        Err(ErrorRegistro::NombreVacio) => {
+            println!("El nombre es obligatorio");
+        }
+        Err(ErrorRegistro::EdadInvalida) => {
+            println!("Debes ser mayor de edad");
+        }
+    }
+
+    ///////////////////////////////////////////
+    println!("--------------------------------------");
+    let mut cuenta = Cuenta::new(1000);
+
+    let retiros = [300, 900, -50, 200];
+
+    for monto in retiros {
+        match cuenta.retirar(monto) {
+            Ok(saldo) => {
+                println!("Retiro: {} - Saldo: {}", monto, saldo);
+            }
+            Err(ErrorBancario::MontoInvalido) => {
+                println!("Error: monto inválido");
+            }
+            Err(ErrorBancario::SaldoInsuficiente) => {
+                println!("Error: saldo insuficiente");
+            }
+        }
+    }
+
+    match cuenta.depositar(500) {
+        Ok(saldo) => {
+            println!("Depósito exitoso - Saldo: {}", saldo);
+        }
+        Err(ErrorBancario::MontoInvalido) => {
+            println!("Error: monto inválido");
+        }
+        _ => {} // Ignora cualquier otro caso (como SaldoInsuficiente)
+	
+    }
+    
+    // match cuenta.depositar(500) {
+    //     Ok(saldo) => println!("Depósito exitoso - Saldo: {}", saldo),
+    //     Err(error) => println!("Error al depositar: {:?}", error),
+    // }
+    // if let Ok(saldo) = cuenta.depositar(500) {
+    //     println!("Depósito exitoso - Saldo: {}", saldo);
+    // } else {
+    //     println!("Error: monto inválido");
+    // }
+
 }
+
+fn registrar(nombre: &str, edad: i32) -> Result<(), ErrorRegistro> {
+    if nombre.trim().is_empty() {
+        return Err(ErrorRegistro::NombreVacio);
+    }
+
+    if edad < 18 {
+        return Err(ErrorRegistro::EdadInvalida);
+    }
+
+    Ok(())
+}
+
 
 fn convertir(texto: &str) -> Result<i32, ParseIntError> {
     let numero = match texto.parse::<i32>() {
