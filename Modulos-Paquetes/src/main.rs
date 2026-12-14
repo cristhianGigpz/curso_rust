@@ -44,6 +44,17 @@ mod modelos {
     }
 }
 
+mod servicios2 {
+    mod autenticacion {
+        pub fn login() {
+            println!("Sesión iniciada");
+        }
+    }
+
+    pub use autenticacion::login;
+}
+
+
 // mod matematicas {
 //     pub fn sumar(a: i32, b: i32) -> i32 {
 //         a + b
@@ -106,6 +117,7 @@ fn main() {
     println!("Estado: {:?}", estado);
 
     // println!("{}", usuario.edad); // Error
+    servicios2::login();
     
     
 }
