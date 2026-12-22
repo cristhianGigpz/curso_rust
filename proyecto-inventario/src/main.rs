@@ -1,16 +1,17 @@
 // use std::fs::OpenOptions;
 // use std::io::Write;
-use std::fs;
+// use std::fs;
 
 fn main() {
-    match fs::write("datos.txt", "Aprendiendo Rust") {
-        Ok(()) => println!("Archivo guardado"),
-        Err(error) => println!("Error: {}", error),
-    }
-    match fs::read_to_string("datos.txt") {
-        Ok(contenido) => println!("{}", contenido),
-        Err(error) => println!("Error: {}", error),
-    }
+    println!("Proyecto de inventario!");
+    // match fs::write("datos.txt", "Aprendiendo Rust") {
+    //     Ok(()) => println!("Archivo guardado"),
+    //     Err(error) => println!("Error: {}", error),
+    // }
+    // match fs::read_to_string("datos.txt") {
+    //     Ok(contenido) => println!("{}", contenido),
+    //     Err(error) => println!("Error: {}", error),
+    // }
 }
 
 // fn main() -> std::io::Result<()> {
