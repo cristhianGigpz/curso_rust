@@ -50,7 +50,12 @@ pub fn mostrar_menu() {
     println!("1. Registrar producto");
     println!("2. Listar productos");
     println!("3. Buscar producto");
-    println!("4. Actualizar producto");
-    println!("5. Eliminar producto");
-    println!("6. Salir");
+    println!("4. Buscar producto por nombre");
+    println!("5. Calcular el valor total del inventario");
+    println!("6. Listar productos sin stock");
+    println!("7. Ordenar productos por precio");
+    println!("8. Actualizar producto");
+    println!("9. Eliminar producto");
+    println!("10. Crear copia de seguridad");
+    println!("11. Salir");
 }

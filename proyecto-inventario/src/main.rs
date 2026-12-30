@@ -60,8 +60,32 @@ fn main() {
                     None => println!("Producto no encontrado"),
                 }
             }
+            
 
             "4" => {
+                let nombre = leer_texto("Nombre del producto: ");
+
+                match inventario.buscar_nombre(&nombre) {
+                    Some(producto) => producto.mostrar(),
+                    None => println!("Producto no encontrado"),
+                }
+            }
+
+            "5" => {
+                println!("El valor total del inventario es: {:.2}", inventario.calcular_total());
+            }
+
+            "6" => {
+                inventario.listar_productos_sin_stock();
+            }
+
+            "7" => {
+                inventario.ordenar_productos_precio();
+                inventario.listar();
+                println!("Productos ordenados por precio");
+            }
+
+            "8" => {
                 let id = leer_entero("ID del producto: ");
 
                 if inventario.buscar(id).is_none() {
@@ -78,13 +102,17 @@ fn main() {
                 );
             }
 
-            "5" => {
+            "9" => {
                 let id = leer_entero("ID del producto: ");
 
                 mostrar_resultado(inventario.eliminar(id));
             }
+            
+            "10" => {
+                mostrar_resultado(inventario.crear_copia_seguridad());
+            }
 
-            "6" => {
+            "11" => {
                 println!("Programa finalizado");
                 break;
             }

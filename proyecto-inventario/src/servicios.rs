@@ -1,5 +1,8 @@
 use crate::modelos::Producto;
 use crate::persistencia;
+use crate::consola::{
+    leer_texto,
+};
 
 pub struct Inventario {
     productos: Vec<Producto>,
@@ -93,6 +96,41 @@ impl Inventario {
             .find(|producto| producto.id == id)
     }
 
+    pub fn buscar_nombre(&self, nombre: &str) -> Option<&Producto> {
+        self.productos
+            .iter()
+            .find(|producto| producto.nombre == nombre)
+    }
+
+    pub fn calcular_total(&self) -> f64 {
+        self.productos
+            .iter()
+            .map(|producto| producto.precio * producto.stock as f64)
+            .sum()
+    }
+
+    pub fn listar_productos_sin_stock(&self) {
+        let productos_sin_stock: Vec<&Producto> = self.productos
+            .iter()
+            .filter(|producto| producto.stock == 0)
+            .collect();
+
+        if productos_sin_stock.is_empty() {
+            println!("Todos los productos tienen stock disponible");
+            return;
+        }
+
+        println!("Productos sin stock:");
+        for producto in productos_sin_stock {
+            producto.mostrar();
+        }
+    }
+
+    pub fn ordenar_productos_precio(&mut self) {
+        self.productos.sort_by(|a, b| a.precio.total_cmp(&b.precio));
+    }
+
+
     // UPDATE
     pub fn actualizar(
         &mut self,
@@ -129,9 +167,19 @@ impl Inventario {
             .iter()
             .position(|producto| producto.id == id)
             .ok_or("Producto no encontrado")?;
+        
+        let confirmacion = leer_texto("¿Estás seguro de que quieres eliminar este producto? (s/n): ");
+        if confirmacion != "s" {
+            return Err("Operación cancelada".to_string());
+        }
 
         productos.remove(posicion);
 
         self.guardar_cambios(productos)
+    }
+
+    pub fn crear_copia_seguridad(&self) -> Result<(), String> {
+        persistencia::backup()
+            .map_err(|error| error.to_string())
     }
 }

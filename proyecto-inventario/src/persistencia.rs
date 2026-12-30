@@ -72,4 +72,10 @@ pub fn cargar() -> io::Result<Vec<Producto>> {
     Ok(productos)
 }
 
+pub fn backup() -> io::Result<()> {
+    let contenido = fs::read_to_string(RUTA)?;
 
+    fs::write("data/backup_productos.txt", contenido)?;
+
+    Ok(())
+}
